@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVPLUZ 22</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080f20;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+header{
+ background:#102b50;
+ padding:25px 10px;
+ border-bottom:3px solid #00cfff;
+}
+h1{
+ color:#00d9ff;
+ font-size:38px;
+ margin:5px;
+}
+main{padding:20px}
+h2{color:#00d9ff}
+video{
+ width:100%;
+ max-width:850px;
+ background:black;
+ border-radius:12px;
+}
+.channels{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+ gap:12px;
+ max-width:800px;
+ margin:20px auto;
+}
+button{
+ padding:18px 10px;
+ border:1px solid #00cfff;
+ border-radius:10px;
+ background:#15345b;
+ color:white;
+ font-size:17px;
+ cursor:pointer;
+}
+button:focus{background:#087cf0}
+footer{padding:20px;color:#9bb2cf}
+</style>
+</head>
+<body>
+<header>
+<h1>TVPLUZ 22</h1>
+<p>Tu televisión por Internet</p>
+</header>
+<main>
+<h2>Bienvenido</h2>
+<p>Selecciona tu canal favorito</p>
+<video id="player" controls playsinline></video>
+<div class="channels">
+<button onclick="selectChannel('Canal 1')">CANAL 1</button>
+<button onclick="selectChannel('Canal 2')">CANAL 2</button>
+<button onclick="selectChannel('Canal 3')">CANAL 3</button>
+<button onclick="selectChannel('Canal 4')">CANAL 4</button>
+</div>
+<p id="message">Listo para comenzar</p>
+</main>
+<footer>TVPLUZ 22 © 2026</footer>
+<script>
+function selectChannel(name){
+ document.getElementById("message").textContent=
+ name+" - Próximamente disponible";
+}
+</script>
+</body>
+</html>
