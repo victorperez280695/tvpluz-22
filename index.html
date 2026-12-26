@@ -3,79 +3,147 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TVPLUZ 22</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07101f;color:white;font-family:Arial}
-header{background:#102b50;padding:22px;text-align:center}
-header h1{color:#00d9ff;margin:0;font-size:32px}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:15px}
-button{background:#123c68;color:white;border:1px solid #00bfff;padding:13px 18px;border-radius:8px;font-size:16px}
-button:focus,button:hover{background:#0079bb}
-main{padding:15px;max-width:1100px;margin:auto}
-#player{width:100%;aspect-ratio:16/9;background:#000;border:2px solid #00bfff;border-radius:12px}
-video{width:100%;height:100%;background:#000}
-h2{color:#00d9ff}
-#channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.channel{text-align:left;cursor:pointer}
-small{display:block;color:#b9d5ef;margin-top:5px}
+header{background:#102b50;padding:20px;text-align:center}
+h1{color:#00d9ff;margin:0;font-size:32px}
+main{max-width:1200px;margin:auto;padding:15px}
+#player{width:100%;aspect-ratio:16/9;background:black;border:2px solid #00bfff;border-radius:10px}
+video{width:100%;height:100%}
+#channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:15px}
+button,select,input{background:#15365d;color:white;border:1px solid #168dcc;padding:13px;border-radius:8px;font-size:16px}
+button{cursor:pointer}
+button:focus{outline:3px solid #00d9ff}
+.channel{min-height:65px;text-align:left}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+input{flex:1;min-width:180px}
+#status{color:#a9d7f5}
 </style>
 </head>
 <body>
 <header>
 <h1>📺 TVPLUZ 22</h1>
-<p>Tu televisión gratuita</p>
+<p>Televisión gratuita</p>
 </header>
-<nav>
-<button onclick="show('Todos')">Todos</button>
-<button onclick="show('México')">México</button>
-<button onclick="show('Noticias')">Noticias</button>
-<button onclick="show('Internacional')">Internacional</button>
-<button onclick="show('Deportes')">Deportes</button>
-</nav>
 <main>
 <h2 id="playing">Selecciona un canal</h2>
 <div id="player">
 <video id="video" controls playsinline></video>
 </div>
-<h2>Lista de canales</h2>
+<p id="status">Cargando canales mexicanos...</p>
+<nav>
+<input id="search" placeholder="Buscar canal..." oninput="render()">
+<select id="category" onchange="render()">
+<option value="">Todas las categorías</option>
+</select>
+<button onclick="loadChannels()">Actualizar canales</button>
+</nav>
 <div id="channels"></div>
-<p id="message">Selecciona un canal para comenzar.</p>
 </main>
 <script>
-const channels = [
-{name:"Canal público México",category:"México",url:""},
-{name:"Noticias internacionales",category:"Noticias",url:""},
-{name:"Televisión internacional",category:"Internacional",url:""},
-{name:"Deportes",category:"Deportes",url:""}
-];
+const playlist =
+"https://iptv-org.github.io/iptv/countries/mx.m3u";
 
-function show(category){
+let channels=[];
+let hls=null;
+
+async function loadChannels(){
+ const status=document.getElementById("status");
+ status.textContent="Descargando lista de canales...";
+ try{
+  const response=await fetch(playlist);
+  if(!response.ok) throw new Error("No se pudo descargar la lista");
+  const data=await response.text();
+  channels=parseM3U(data);
+  const categories=[...new Set(channels.map(c=>c.group))].sort();
+  const select=document.getElementById("category");
+  select.innerHTML='<option value="">Todas las categorías</option>';
+  categories.forEach(cat=>{
+   const option=document.createElement("option");
+   option.value=cat;
+   option.textContent=cat;
+   select.appendChild(option);
+  });
+  status.textContent=channels.length+" canales encontrados. Selecciona uno.";
+  render();
+ }catch(error){
+  status.textContent="No se pudo cargar la lista. Revisa tu conexión.";
+ }
+}
+
+function parseM3U(data){
+ const lines=data.split(/\r?\n/);
+ const result=[];
+ let current=null;
+ for(const line of lines){
+  if(line.startsWith("#EXTINF:")){
+   const name=line.split(",").slice(1).join(",").trim();
+   const group=(line.match(/group-title="([^"]*)"/)||[])[1]||"Otros";
+   current={name:name||"Canal",group};
+  }else if(line.trim()&&!line.startsWith("#")&&current){
+   current.url=line.trim();
+   result.push(current);
+   current=null;
+  }
+ }
+ return result;
+}
+
+function render(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const category=document.getElementById("category").value;
  const list=document.getElementById("channels");
  list.innerHTML="";
- channels.filter(c=>category==="Todos"||c.category===category)
- .forEach(c=>{
+ const filtered=channels.filter(c=>
+  c.name.toLowerCase().includes(search)&&
+  (!category||c.group===category)
+ );
+ filtered.forEach(c=>{
   const b=document.createElement("button");
   b.className="channel";
-  b.innerHTML="📺 "+c.name+"<small>"+c.category+"</small>";
+  b.textContent="📺 "+c.name+" — "+c.group;
   b.onclick=()=>play(c);
   list.appendChild(b);
  });
+ if(!filtered.length) list.textContent="No hay canales en esta búsqueda.";
 }
-function play(c){
- document.getElementById("playing").textContent=c.name;
- const v=document.getElementById("video");
- if(!c.url){
-  document.getElementById("message").textContent=
-  "Este canal todavía necesita una señal autorizada.";
-  return;
+
+function play(channel){
+ const video=document.getElementById("video");
+ document.getElementById("playing").textContent=channel.name;
+ document.getElementById("status").textContent="Conectando con "+channel.name+"...";
+ if(hls){hls.destroy();hls=null;}
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
+
+ if(window.Hls&&Hls.isSupported()){
+  hls=new Hls();
+  hls.loadSource(channel.url);
+  hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   video.play().catch(()=>{});
+   document.getElementById("status").textContent="Canal conectado.";
+  });
+  hls.on(Hls.Events.ERROR,(event,data)=>{
+   if(data.fatal){
+    document.getElementById("status").textContent="Esta señal no está disponible o no es compatible.";
+   }
+  });
+ }else{
+  video.src=channel.url;
+  video.play().then(()=>{
+   document.getElementById("status").textContent="Reproduciendo.";
+  }).catch(()=>{
+   document.getElementById("status").textContent="No se pudo reproducir esta señal.";
+  });
  }
- v.src=c.url;
- v.play();
- document.getElementById("message").textContent="";
 }
-show("Todos");
+loadChannels();
 </script>
 </body>
 </html>
