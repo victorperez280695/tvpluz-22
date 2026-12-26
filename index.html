@@ -3,322 +3,80 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TVPLUZ 22</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d1c;color:white;font-family:Arial}
-header{background:#101d40;padding:20px;text-align:center}
-header h1{margin:0;color:#00d9ff;font-size:32px}
-nav{display:flex;gap:8px;flex-wrap:wrap;padding:15px}
-button{background:#17365d;color:white;border:1px solid #168dcc;padding:12px;border-radius:8px;cursor:pointer;font-size:15px}
-button:focus{outline:3px solid #00d9ff}
-main{padding:15px;max-width:1200px;margin:auto}
-section{display:none}
-section.active{display:block}
-input{width:100%;padding:12px;margin:6px 0;background:#142744;color:white;border:1px solid #168dcc;border-radius:7px}
-video{width:100%;aspect-ratio:16/9;background:black;border:2px solid #00bfff;border-radius:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
-.item{min-height:75px;text-align:left}
+body{margin:0;background:#080d19;color:white;font-family:Arial}
+header{background:#101d35;padding:25px;color:#00d9ff;font-size:32px;font-weight:bold}
+nav{display:flex;gap:12px;padding:18px;flex-wrap:wrap}
+button{background:#172b49;color:white;border:1px solid #00bce8;padding:16px 23px;border-radius:9px;font-size:18px}
+button:focus,button:hover{background:#007fa9;outline:2px solid white}
+main{padding:22px}
 h2{color:#00d9ff}
-small{display:block;color:#a9c6e5;margin-top:5px}
-.poster{width:100%;height:130px;object-fit:cover;border-radius:8px;background:#172b45}
-.card{background:#122440;padding:10px;border-radius:10px}
+.panel{background:#14213a;padding:22px;border-radius:12px;margin-top:18px}
+input{padding:13px;margin:6px;width:min(90%,350px);border-radius:6px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<header>
-<h1>📺 TVPLUZ 22</h1>
-<p>Televisión, películas y series</p>
-</header>
+<header>📺 TVPLUZ 22</header>
 <nav>
-<button onclick="page('home')">Inicio</button>
-<button onclick="page('live')">TV en vivo</button>
-<button onclick="page('movies')">Películas</button>
-<button onclick="page('series')">Series</button>
-<button onclick="page('m3u')">Mis listas M3U</button>
-<button onclick="page('xc')">Cuentas XC</button>
+<button onclick="show('tv')">📡 TV EN VIVO</button>
+<button onclick="show('movies')">🎬 PELÍCULAS</button>
+<button onclick="show('series')">📺 SERIES</button>
+<button onclick="show('lists')">📂 MIS LISTAS</button>
+<button onclick="show('account')">🔐 CUENTAS</button>
 </nav>
 <main>
-<section id="home" class="active">
-<h2>Bienvenido a TVPLUZ 22</h2>
-<p>Tu entretenimiento en un solo lugar.</p>
-<div class="grid">
-<button onclick="page('live')">📺 TV en vivo</button>
-<button onclick="page('movies')">🎬 Películas</button>
-<button onclick="page('series')">📽️ Series</button>
-<button onclick="page('m3u')">📂 Mis listas</button>
-<button onclick="page('xc')">👤 Cuentas XC</button>
+<section id="tv">
+<h2>Canales en vivo</h2>
+<div class="panel" id="channels">Agrega una lista IPTV M3U para cargar tus canales.</div>
+</section>
+<section id="movies" class="hidden">
+<h2>Películas</h2>
+<div class="panel">Aquí aparecerán tus películas disponibles.</div>
+</section>
+<section id="series" class="hidden">
+<h2>Series</h2>
+<div class="panel">Aquí aparecerán tus series disponibles.</div>
+</section>
+<section id="lists" class="hidden">
+<h2>Listas independientes</h2>
+<div class="panel">
+<input id="playlist" placeholder="URL de lista M3U">
+<button onclick="addList()">Agregar lista</button>
+<div id="saved"></div>
 </div>
 </section>
-
-<section id="live">
-<h2>TV en vivo</h2>
-<input id="channelSearch" placeholder="Buscar canal..." oninput="renderChannels()">
-<div id="channels" class="grid"></div>
-<video id="player" controls playsinline></video>
-<p id="status">Agrega una lista M3U o cuenta XC.</p>
-</section>
-
-<section id="movies">
-<h2>🎬 Películas</h2>
-<p>Películas disponibles en tus proveedores autorizados.</p>
-<div id="movieList" class="grid"></div>
-</section>
-
-<section id="series">
-<h2>📽️ Series</h2>
-<p>Series disponibles en tus proveedores autorizados.</p>
-<div id="seriesList" class="grid"></div>
-</section>
-
-<section id="m3u">
-<h2>Mis listas M3U</h2>
-<input id="m3uName" placeholder="Nombre de la lista">
-<input id="m3uUrl" placeholder="Enlace M3U autorizado">
-<button onclick="addM3U()">Guardar lista</button>
-<div id="m3uList"></div>
-</section>
-
-<section id="xc">
-<h2>Mis cuentas Xtream Codes</h2>
-<input id="xcName" placeholder="Nombre de la cuenta">
-<input id="xcServer" placeholder="Servidor (http://servidor:puerto)">
-<input id="xcUser" placeholder="Usuario">
-<input id="xcPass" type="password" placeholder="Contraseña">
-<button onclick="addXC()">Guardar cuenta</button>
-<div id="xcList"></div>
+<section id="account" class="hidden">
+<h2>Acceso Xtream Codes</h2>
+<div class="panel">
+<input id="server" placeholder="Servidor URL">
+<input id="username" placeholder="Usuario">
+<input id="password" type="password" placeholder="Contraseña">
+<button onclick="connect()">Conectar</button>
+<p id="status"></p>
+</div>
 </section>
 </main>
- 
 <script>
-let channels=[];
-let currentHls=null;
-let currentAccount=null;
-
-let playlists=JSON.parse(localStorage.getItem("tvpluz_m3u")||"[]");
-let accounts=JSON.parse(localStorage.getItem("tvpluz_xc")||"[]");
-
-function page(id){
- document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
 }
-
-function save(){
- localStorage.setItem("tvpluz_m3u",JSON.stringify(playlists));
- localStorage.setItem("tvpluz_xc",JSON.stringify(accounts));
+function addList(){
+let value=document.getElementById('playlist').value.trim();
+if(!value)return;
+let p=document.createElement('p');
+p.textContent='Lista agregada: '+value;
+document.getElementById('saved').appendChild(p);
+document.getElementById('playlist').value='';
 }
-
-function addM3U(){
- const name=document.getElementById("m3uName").value.trim();
- const url=document.getElementById("m3uUrl").value.trim();
- if(!name||!/^https?:\/\//i.test(url)){
-  alert("Escribe un nombre y un enlace válido.");
-  return;
- }
- playlists.push({name,url});
- save();
- document.getElementById("m3uName").value="";
- document.getElementById("m3uUrl").value="";
- renderLists();
- loadM3U(url);
+function connect(){
+document.getElementById('status').textContent=
+'Formulario preparado. La conexión al servidor requiere integración IPTV.';
 }
-
-function renderLists(){
- const box=document.getElementById("m3uList");
- box.innerHTML="";
- playlists.forEach((p,i)=>{
-  const b=document.createElement("button");
-  b.textContent="▶ "+p.name;
-  b.onclick=()=>loadM3U(p.url);
-  const d=document.createElement("button");
-  d.textContent="Eliminar";
-  d.onclick=()=>{
-   if(confirm("¿Eliminar esta lista?")){
-    playlists.splice(i,1);save();renderLists();
-   }
-  };
-  box.append(b,d,document.createElement("br"));
- });
-}
-
-function addXC(){
- const name=document.getElementById("xcName").value.trim();
- const server=document.getElementById("xcServer").value.trim().replace(/\/+$/,"");
- const user=document.getElementById("xcUser").value.trim();
- const pass=document.getElementById("xcPass").value;
- if(!name||!user||!pass||!/^https?:\/\//i.test(server)){
-  alert("Completa todos los campos correctamente.");
-  return;
- }
- accounts.push({name,server,user,pass});
- save();
- document.getElementById("xcName").value="";
- document.getElementById("xcServer").value="";
- document.getElementById("xcUser").value="";
- document.getElementById("xcPass").value="";
- renderAccounts();
- connectXC(accounts.length-1);
-}
-
-function renderAccounts(){
- const box=document.getElementById("xcList");
- box.innerHTML="";
- accounts.forEach((a,i)=>{
-  const b=document.createElement("button");
-  b.textContent="▶ "+a.name;
-  b.onclick=()=>connectXC(i);
-  const d=document.createElement("button");
-  d.textContent="Eliminar";
-  d.onclick=()=>{
-   if(confirm("¿Eliminar esta cuenta?")){
-    accounts.splice(i,1);save();renderAccounts();
-   }
-  };
-  box.append(b,d,document.createElement("br"));
- });
-}
-
-async function loadM3U(url){
- document.getElementById("status").textContent="Cargando lista...";
- try{
-  const response=await fetch(url);
-  if(!response.ok)throw new Error();
-  const text=await response.text();
-  channels=parseM3U(text);
-  currentAccount=null;
-  renderChannels();
-  document.getElementById("status").textContent=channels.length+" canales cargados.";
-  page("live");
- }catch(e){
-  document.getElementById("status").textContent="No se pudo cargar. Puede haber un problema de conexión o CORS.";
- }
-}
-
-function parseM3U(data){
- const result=[];
- let current=null;
- data.split(/\r?\n/).forEach(line=>{
-  if(line.startsWith("#EXTINF:")){
-   current={
-    name:line.split(",").pop().trim(),
-    group:(line.match(/group-title="([^"]*)"/)||[])[1]||"Otros",
-    logo:(line.match(/tvg-logo="([^"]*)"/)||[])[1]||""
-   };
-  }else if(line.trim()&&!line.startsWith("#")&&current){
-   current.url=line.trim();
-   result.push(current);current=null;
-  }
- });
- return result;
-}
-
-function renderChannels(){
- const q=document.getElementById("channelSearch").value.toLowerCase();
- const box=document.getElementById("channels");
- box.innerHTML="";
- channels.filter(c=>c.name.toLowerCase().includes(q)).forEach(c=>{
-  const b=document.createElement("button");
-  b.className="item";
-  b.textContent="📺 "+c.name+" ("+c.group+")";
-  b.onclick=()=>play(c);
-  box.appendChild(b);
- });
-}
-
-function play(c){
- const video=document.getElementById("player");
- if(currentHls){currentHls.destroy();currentHls=null;}
- video.pause();
- video.removeAttribute("src");
- video.load();
- document.getElementById("status").textContent="Conectando: "+c.name;
- if(window.Hls&&Hls.isSupported()){
-  currentHls=new Hls();
-  currentHls.loadSource(c.url);
-  currentHls.attachMedia(video);
-  currentHls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
-  currentHls.on(Hls.Events.ERROR,(e,d)=>{
-   if(d.fatal)document.getElementById("status").textContent="Señal no disponible.";
-  });
- }else{
-  video.src=c.url;
-  video.play().catch(()=>document.getElementById("status").textContent="No se pudo reproducir.");
- }
-}
-
-async function connectXC(index){
- const a=accounts[index];
- if(!a)return;
- currentAccount=a;
- document.getElementById("status").textContent="Conectando a "+a.name+"...";
- try{
-  const url=a.server+"/player_api.php?username="+encodeURIComponent(a.user)+"&password="+encodeURIComponent(a.pass);
-  const r=await fetch(url);
-  if(!r.ok)throw new Error();
-  const data=await r.json();
-  if(!data.user_info||data.user_info.auth!==1)throw new Error();
-  const base=url.split("/player_api.php")[0];
-  const auth="username="+encodeURIComponent(a.user)+"&password="+encodeURIComponent(a.pass);
-  const [live,vod,series]=await Promise.all([
-   fetch(base+"/player_api.php?"+auth+"&action=get_live_streams").then(x=>x.json()),
-   fetch(base+"/player_api.php?"+auth+"&action=get_vod_streams").then(x=>x.json()),
-   fetch(base+"/player_api.php?"+auth+"&action=get_series").then(x=>x.json())
-  ]);
-  channels=(Array.isArray(live)?live:[]).map(c=>({
-   name:c.name,group:c.category_name||"TV en vivo",
-   url:base+"/live/"+encodeURIComponent(a.user)+"/"+encodeURIComponent(a.pass)+"/"+c.stream_id+".m3u8"
-  }));
-  renderChannels();
-  renderMedia("movieList",Array.isArray(vod)?vod:[],false);
-  renderMedia("seriesList",Array.isArray(series)?series:[],true);
-  document.getElementById("status").textContent="Cuenta conectada: "+a.name;
-  page("live");
- }catch(e){
-  document.getElementById("status").textContent="No se pudo conectar. Comprueba servidor, usuario, contraseña y compatibilidad del proveedor.";
- }
-}
-
-function renderMedia(id,items,isSeries){
- const box=document.getElementById(id);
- box.innerHTML="";
- items.forEach(item=>{
-  const card=document.createElement("div");
-  card.className="card";
-  if(item.stream_icon||item.cover){
-   const img=document.createElement("img");
-   img.className="poster";
-   img.src=item.stream_icon||item.cover;
-   img.alt=item.name;
-   card.appendChild(img);
-  }
-  const title=document.createElement("p");
-  title.textContent=item.name;
-  card.appendChild(title);
-  const b=document.createElement("button");
-  b.textContent="▶ Ver";
-  b.onclick=()=>{
-   if(isSeries){
-    alert("Abre la sección de episodios desde el proveedor. La reproducción de series requiere cargar sus temporadas y episodios.");
-   }else{
-    const a=currentAccount;
-    if(!a)return;
-    const ext=item.container_extension||"mp4";
-    play({name:item.name,url:a.server+"/movie/"+encodeURIComponent(a.user)+"/"+encodeURIComponent(a.pass)+"/"+item.stream_id+"."+ext});
-    page("live");
-   }
-  };
-  card.appendChild(b);
-  box.appendChild(card);
- });
-}
-
-renderLists();
-renderAccounts();
 </script>
-</body>
-</html>
-
 </body>
 </html>
