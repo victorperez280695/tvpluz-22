@@ -7,74 +7,75 @@
 <title>TVPLUZ 22</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#080f20;
- color:white;
- font-family:Arial,sans-serif;
- text-align:center;
-}
-header{
- background:#102b50;
- padding:25px 10px;
- border-bottom:3px solid #00cfff;
-}
-h1{
- color:#00d9ff;
- font-size:38px;
- margin:5px;
-}
-main{padding:20px}
+body{margin:0;background:#07101f;color:white;font-family:Arial}
+header{background:#102b50;padding:22px;text-align:center}
+header h1{color:#00d9ff;margin:0;font-size:32px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:15px}
+button{background:#123c68;color:white;border:1px solid #00bfff;padding:13px 18px;border-radius:8px;font-size:16px}
+button:focus,button:hover{background:#0079bb}
+main{padding:15px;max-width:1100px;margin:auto}
+#player{width:100%;aspect-ratio:16/9;background:#000;border:2px solid #00bfff;border-radius:12px}
+video{width:100%;height:100%;background:#000}
 h2{color:#00d9ff}
-video{
- width:100%;
- max-width:850px;
- background:black;
- border-radius:12px;
-}
-.channels{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
- gap:12px;
- max-width:800px;
- margin:20px auto;
-}
-button{
- padding:18px 10px;
- border:1px solid #00cfff;
- border-radius:10px;
- background:#15345b;
- color:white;
- font-size:17px;
- cursor:pointer;
-}
-button:focus{background:#087cf0}
-footer{padding:20px;color:#9bb2cf}
+#channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.channel{text-align:left;cursor:pointer}
+small{display:block;color:#b9d5ef;margin-top:5px}
 </style>
 </head>
 <body>
 <header>
-<h1>TVPLUZ 22</h1>
-<p>Tu televisión por Internet</p>
+<h1>📺 TVPLUZ 22</h1>
+<p>Tu televisión gratuita</p>
 </header>
+<nav>
+<button onclick="show('Todos')">Todos</button>
+<button onclick="show('México')">México</button>
+<button onclick="show('Noticias')">Noticias</button>
+<button onclick="show('Internacional')">Internacional</button>
+<button onclick="show('Deportes')">Deportes</button>
+</nav>
 <main>
-<h2>Bienvenido</h2>
-<p>Selecciona tu canal favorito</p>
-<video id="player" controls playsinline></video>
-<div class="channels">
-<button onclick="selectChannel('Canal 1')">CANAL 1</button>
-<button onclick="selectChannel('Canal 2')">CANAL 2</button>
-<button onclick="selectChannel('Canal 3')">CANAL 3</button>
-<button onclick="selectChannel('Canal 4')">CANAL 4</button>
+<h2 id="playing">Selecciona un canal</h2>
+<div id="player">
+<video id="video" controls playsinline></video>
 </div>
-<p id="message">Listo para comenzar</p>
+<h2>Lista de canales</h2>
+<div id="channels"></div>
+<p id="message">Selecciona un canal para comenzar.</p>
 </main>
-<footer>TVPLUZ 22 © 2026</footer>
 <script>
-function selectChannel(name){
- document.getElementById("message").textContent=
- name+" - Próximamente disponible";
+const channels = [
+{name:"Canal público México",category:"México",url:""},
+{name:"Noticias internacionales",category:"Noticias",url:""},
+{name:"Televisión internacional",category:"Internacional",url:""},
+{name:"Deportes",category:"Deportes",url:""}
+];
+
+function show(category){
+ const list=document.getElementById("channels");
+ list.innerHTML="";
+ channels.filter(c=>category==="Todos"||c.category===category)
+ .forEach(c=>{
+  const b=document.createElement("button");
+  b.className="channel";
+  b.innerHTML="📺 "+c.name+"<small>"+c.category+"</small>";
+  b.onclick=()=>play(c);
+  list.appendChild(b);
+ });
 }
+function play(c){
+ document.getElementById("playing").textContent=c.name;
+ const v=document.getElementById("video");
+ if(!c.url){
+  document.getElementById("message").textContent=
+  "Este canal todavía necesita una señal autorizada.";
+  return;
+ }
+ v.src=c.url;
+ v.play();
+ document.getElementById("message").textContent="";
+}
+show("Todos");
 </script>
 </body>
 </html>
